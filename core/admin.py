@@ -1,23 +1,30 @@
 from django.contrib import admin
-from .models import MyUser, ProfissionalProfile
+from django.contrib.auth.admin import UserAdmin
+from .models import MyUser
+from .forms import MyUserCreationForm, MyUserChangeForm
 
-# 1. Definimos o "Molde" do Perfil que será embutido
-class ProfissionalProfileInline(admin.StackedInline):
-    model = ProfissionalProfile
-    can_delete = False # Evita que o admin exclua o perfil sem excluir o usuário
-    verbose_name_plural = 'Informações do Profissional'
-    fk_name = 'user' # Diz ao Django qual chave estrangeira usar para a ligação
-
-# 2. Registramos o Admin do Usuário Principal
-@admin.register(MyUser)
-class MyUserAdmin(admin.ModelAdmin):
-    list_display = ('email', 'role', 'is_active')
+class MyUserAdmin(UserAdmin):
+    add_form = MyUserCreationForm
+    form = MyUserChangeForm
     
-    # 3. Anexamos o Inline aqui!
-    inlines = (ProfissionalProfileInline, )
+    model = MyUser
+    list_display = ('email', 'is_staff', 'is_active')
+    list_filter = ('is_staff', 'is_active')
+    search_fields = ('email',)
+    ordering = ('email',)
     
-    # Opcional: Organização visual dos campos do MyUser
     fieldsets = (
-        ('Credenciais de Acesso', {'fields': ('email', 'password')}),
-        ('Permissões e Cargos', {'fields': ('role', 'is_active', 'is_admin')}),
+        (None, {'fields': ('email', 'password')}),
+        ('Informações Pessoais', {'fields': ('first_name', 'last_name')}),
+        ('Permissões', {'fields': ('is_staff', 'is_active', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Datas importantes', {'fields': ('last_login',)}),
     )
+    
+    add_fieldsets = (
+        (None, {
+            'classes' : ('wide',),
+            'fields': ('email', 'password', 'confirm_password')
+            })
+    )
+    
+admin.site.register(MyUser, MyUserAdmin)

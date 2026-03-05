@@ -119,4 +119,4 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-AUTH_USER_MODEL = 'core.MyUser' # desativa o usuário padrão e evita conflitos
+AUTH_USER_MODEL = 'core.MyUser' # desativa o usuário padrão e evita conflitos permitindo que você utilize o email como autenticação por exemplo
